@@ -1,50 +1,56 @@
 # STM32 Development Environment Setup
 
-This guide provides step-by-step instructions to set up a development environment for STM32 microcontrollers using VSCode, STM32CubeMX, GCC, Makefile, and SEGGER Ozone in HKCLR
+This guide provides step-by-step instructions to set up a development environment for STM32 microcontrollers using VSCode, STM32CubeMX, Arm GNU Embedded Toolchain, CMake, Ninja, and SEGGER Ozone in HKCLR.
 
 ## Windows (amd64)
 
 ### VSCode
-1. Download and install Visual Studio Code from [code.visualstudio.com](https://code.visualstudio.com/). Select the system installer instead of the user installer to allow access when using `make` in terminal.
+1. Download and install Visual Studio Code from [code.visualstudio.com](https://code.visualstudio.com/). Select the system installer instead of the user installer so command-line tools are available consistently from VSCode terminals.
 2. Recommend installing the following extensions:
    - C/C++ (by Microsoft)
      - For IntelliSense and code completion.
-   - Makefile Tools (by Microsoft)
+   - CMake Tools (by Microsoft)
+     - For configuring, building, and debugging CMake-based STM32 projects.
 
-### Git
-Download and install Git from [git-scm.com](https://git-scm.com/).
-### MSYS2 (for GCC, ARM-GCC, Make)
-1. Download and install MSYS2 from [msys2.org](https://www.msys2.org/).
-2. Open the MSYS2 terminal (MSYS2 MinGW 64-bit).
-3. Update the package database and core system packages:
-   ```bash
-   pacman -Syu
+### Toolchain and Build Tools (winget)
+Use Windows Package Manager (`winget`) to install Git, CMake, Ninja, and the Arm GNU Embedded Toolchain. MSYS2 is no longer required for the Windows STM32 workflow.
+
+1. Open PowerShell or Windows Terminal.
+2. Install the required tools:
+   ```powershell
+   winget install --id Git.Git -e
+   winget install --id Kitware.CMake -e
+   winget install --id Ninja-build.Ninja -e
+   winget install --id Arm.GnuArmEmbeddedToolchain -e
    ```
-   Close the terminal and reopen it.
-4. Install the required packages:
-   ```bash
-   pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-arm-none-eabi-gcc make
+3. Close and reopen PowerShell, Windows Terminal, and VSCode so the updated PATH is loaded.
+4. Verify the installation:
+   ```powershell
+   git --version
+   cmake --version
+   ninja --version
+   arm-none-eabi-gcc --version
    ```
-   MSYS2 server may be laggy sometimes. Make sure there is **no** error during whole process, otherwise try again.
-5. Add the MSYS2 `mingw64/bin`,`usr/bin` directory to your Windows PATH environment variable: (If you installed MSYS2 in `C:\msys64`, if not, change the path **accordingly**)
-   - Go to Control Panel > System and Security > System > Advanced system settings > Environment Variables.
-   - Under System Variables, find the `Path` variable, select it, and click Edit.
-   - Click New and add the following paths:
-        ```
-        C:\msys64\mingw64\bin
-        ```
-        ```
-        C:\msys64\usr\bin
-        ```
-    - Click OK to close all dialog boxes and reboot your computer to refresh the environment variables for VSCode.
 
+### CMake and Ninja Build
+STM32 projects should use CMake instead of Makefile. In STM32CubeMX, select **CMake** as the Toolchain / IDE option so the project is generated with `CMakeLists.txt`.
 
+STM32CubeMX-generated CMake projects include `CMakePresets.json`, which already configures Ninja, the build directory, and the Arm GNU toolchain file. To build a generated project from the project root:
+```powershell
+cmake --preset Debug
+cmake --build --preset Debug
+```
 
-### Compiledb
-Install compiledb from [here](https://github.com/nickdiego/compiledb) to generate `compile_commands.json` for better IntelliSense support and code navigation & completion in VSCode.
+For a release build:
+```powershell
+cmake --preset Release
+cmake --build --preset Release
+```
+
+The generated `compile_commands.json` is under `build/Debug` or `build/Release`, so `compiledb` is no longer needed for IntelliSense support.
 
 ### STM32CubeMX
-Download and install STM32CubeMX from [st.com](https://www.st.com/en/development-tools/stm32cubemx.html).
+Download and install STM32CubeMX from [st.com](https://www.st.com/en/development-tools/stm32cubemx.html). When creating or regenerating a project, choose **CMake** instead of **Makefile** in the Toolchain / IDE setting.
 
 ### SEGGER Ozone & J-Link
 1. Download and install SEGGER Ozone from [segger.com](https://www.segger.com/downloads/jlink/#Ozone).
